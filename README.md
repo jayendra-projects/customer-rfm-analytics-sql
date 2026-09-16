@@ -1,304 +1,82 @@
-# Customer Transaction & RFM Analytics
+# Customer RFM & Loyalty Analytics (SQL)
 
-> SQL and Google BigQuery analysis of customer transactions and engagement data to identify customer value, behavioural segments and targeted business opportunities.
+BigQuery SQL analysis of Smart Stream's customer and transaction data, examining behaviour across loyalty tiers (Bronze, Gold, Silver, None) and building an RFM (Recency, Frequency, Monetary) segmentation to identify high-value and at-risk customer micro-segments.
 
-## Project Snapshot
+## Loyalty tiers don't behave the way you'd expect
 
-**Role:** Data / Business Analyst  
-**Project:** Customer Transaction & RFM Analytics  
-**Duration:** Jul 2025 – Oct 2025  
-**Location:** Melbourne, Australia  
-**Tools:** SQL | Google BigQuery  
-**Focus:** Customer Analytics | RFM Segmentation | Data Analysis | Business Insights
+**Bronze, the mid-tier, is the most active segment by frequency; Gold, the top tier, has the shortest tenure of any group.** Loyalty status alone doesn't predict engagement or value.
 
----
+<p align="center">
+  <img src="images/01-loyalty-tier-comparison-cluster.png" width="800" alt="Cluster of four charts: total spending, purchase frequency, average order value and average discount by loyalty tier">
+</p>
 
-## Project Overview
+- **Non-members drive the most total revenue ($783k)** despite having no loyalty status, but they're also the most price-sensitive: highest coupon usage and the steepest average discount (20.46%).
+- **Bronze customers transact most often** (12 transactions/customer) and post the highest average order value ($144), a genuinely high-value, high-frequency segment.
+- **Gold customers have the shortest average tenure (24.46 months)**, despite strong order values, suggesting they're newer, premium-attracted buyers rather than long-term loyalists.
 
-This project analysed customer and transaction data to understand product performance, purchasing behaviour, customer value and engagement patterns.
+<p align="center">
+  <img src="images/02-tenure-by-loyalty-tier.png" width="650" alt="Bar and line chart of customer count and average tenure by loyalty tier">
+</p>
 
-The analysis combined transaction-level and customer engagement data to identify commercially valuable customer groups and translate behavioural patterns into targeted retention and cross-selling recommendations.
+Silver customers show the longest average tenure (26.53 months) but the lowest frequency and AOV, a classic "still around, but disengaged" profile.
 
-The project followed an end-to-end analytical workflow:
+## Segmenting by attachment and behaviour
 
-**Business Questions → Data Quality → Data Preparation → SQL Analysis → RFM Modelling → Customer Segmentation → Business Insights → Recommendations**
+Combining relative attachment (value signals) with repeat-purchase intensity places each tier in a distinct quadrant:
 
----
+<p align="center">
+  <img src="images/04-bivariate-segmentation.png" width="750" alt="2x2 bivariate segmentation matrix: Bronze as composite loyal, Gold as constrained loyal, Silver as disloyal, None as specious loyal">
+</p>
 
-## Business Problem
+- **Bronze (Composite loyal)**: high repeat purchase and high value together, the strongest combination on the board.
+- **Gold (Constrained loyal)**: value signals present, but behaviour and tenure haven't caught up yet.
+- **Silver (Disloyal)**: long tenure hasn't translated into frequency or value.
+- **None (Specious loyal)**: transacts near the median, but only because of discount dependence, not genuine engagement.
 
-Transaction data can show what customers purchased, but transaction volume alone does not explain which customers are most valuable, how recently they purchased, how frequently they return or how engagement differs between customer groups.
+## Gender differences in contribution, not satisfaction
 
-The project addressed this problem by using SQL to transform customer and transaction records into measurable customer-value and engagement indicators.
+Satisfaction is essentially identical between genders (female 2.95 vs male 2.96 out of 5), but the underlying contribution pattern differs:
 
-The analysis focused on determining:
+<p align="center">
+  <img src="images/03-gender-spending-comparison.png" width="750" alt="Bar charts comparing total spend and average order value by gender">
+</p>
 
-- which products generated the strongest customer activity;
-- which customers represented the highest commercial value;
-- how customers differed across recency, frequency and monetary behaviour;
-- how customer engagement varied between value segments; and
-- how these findings could support retention and cross-selling decisions.
+Female customers contribute **62% of total spend** across nearly double the transaction volume of male customers, while male customers post a slightly higher average order value ($143.22 vs $140.04). Women represent a larger, more frequent customer base; men make fewer but marginally higher-value purchases.
 
----
+## RFM micro-segmentation
 
-## Key Business Questions
+Beyond loyalty tier, RFM cell-level analysis pinpoints where the real value concentrates:
 
-1. Which products demonstrate the strongest customer reach, transaction volume and customer ratings?
-2. Which customers generate the highest value based on purchasing behaviour?
-3. How can customers be segmented using Recency, Frequency and Monetary measures?
-4. How do email, advertising and chatbot engagement patterns differ across customer segments?
-5. Which customer groups should be prioritised for retention, cross-selling or engagement strategies?
+| RFM Cell | Customers | Profile |
+|---|---|---|
+| 511 | 74 | Recent, high frequency, high spend, the most populated high-value cell |
+| 455 | 68 | High engagement, strong spending |
+| 555 | 53 | Top-tier across all three RFM dimensions |
+| 144, 155, 211 | Small | Low frequency/recency, at-risk or disengaged |
 
----
+This confirms that loyalty tier is a useful broad lens, but RFM segmentation surfaces the specific customer groups worth prioritising for retention versus reactivation.
 
-## Data Quality & Preparation
+## Recommendations
 
-Before performing the customer analysis, relevant transaction attributes were assessed for missing values.
+1. **Build tier-specific pathways rather than a one-size-fits-all loyalty program**: reward Bronze's activity with bundles, give Gold experiential retention perks to extend tenure, position Silver as referral-driving "community champions," and shift Non-members from discount dependence toward low-cost subscription bundles.
+2. **Use chatbot engagement as a Gold-tier upsell channel**: Gold customers are the most digitally engaged (3.22 chatbot interactions/person) but this channel is currently under-leveraged for cross-selling.
+3. **Target RFM cell 511 and similar high-value cells directly** for retention investment, rather than relying on loyalty tier alone.
+4. **Address the dataset gaps identified**: no demographic data beyond gender, no web/app behavioural data, no post-purchase or CLV data, all of which would sharpen segmentation further.
 
-Data-quality checks covered fields including:
+## Methodology
 
-- Customer ID
-- Transaction Date
-- Quantity
-- Average Price
-- Delivery Charges
-- Discount Percentage
+- **Data quality and preparation**: checked for nulls across required fields; built a cleaned transaction view (SQL)
+- **Product performance analysis**: unique customers and transaction volume by product
+- **RFM analysis and segmentation**: calculated recency, frequency and monetary scores per customer and combined them into segment cells (SQL)
+- **Customer engagement analysis**: layered loyalty tier, gender, referral likelihood and tenure over the RFM base (SQL + written analysis)
+- **Manual bivariate segmentation**: qualitative 2x2 classification of loyalty tiers by attachment and behavioural intensity
 
-A cleaned transaction view was created in SQL to provide a reusable analytical dataset.
+## Tools & techniques
 
-Missing delivery charges and discounts were handled without removing otherwise usable transactions, while records missing essential analytical fields were excluded from subsequent analysis.
+`SQL` `Google BigQuery` `RFM Analysis` `Customer Segmentation` `Cohort Analysis` `Data Quality Assessment`
 
-This created a consistent foundation for product, customer-value and segmentation analysis.
+## Repository contents
 
----
-
-## SQL Techniques
-
-The analysis applied SQL techniques including:
-
-- `CREATE OR REPLACE VIEW`
-- `COUNT()`
-- `COUNT(DISTINCT)`
-- `AVG()`
-- `GROUP BY`
-- `ORDER BY`
-- `JOIN`
-- Common Table Expressions (`WITH`)
-- `CASE WHEN`
-- Date calculations
-- Financial calculations
-- Window functions
-- `NTILE()`
-- Customer-level aggregation
-
-These techniques were combined to move from raw transaction records to customer-level business insights.
-
----
-
-## Product Performance Analysis
-
-Product performance was evaluated using three key measures:
-
-- unique customers purchasing each product;
-- total transaction volume; and
-- average transaction rating.
-
-The analysis identified several products with substantial customer activity.
-
-### Key Findings
-
-- **Nest Learning Thermostat 3rd Gen – USA** recorded **1,736 transactions** with an average customer rating of approximately **4.11**.
-- **Nest Cam Outdoor Security Camera** reached **723 unique customers**.
-- **Nest Learning Thermostat 3rd Gen – USA** reached **721 unique customers**.
-- **Nest Cam Indoor Security Camera** reached **703 unique customers**.
-
-This provided a combined view of product reach, purchasing activity and customer feedback rather than relying on a single performance measure.
-
----
-
-## RFM Customer Value Analysis
-
-Customer value was analysed using the **Recency, Frequency and Monetary (RFM)** framework.
-
-### Recency
-
-Measured the number of days since each customer's most recent transaction.
-
-### Frequency
-
-Measured purchasing frequency using distinct transaction dates.
-
-### Monetary Value
-
-Calculated customer monetary value using transaction information including:
-
-**Quantity × Average Price + Delivery Charges – Applicable Discounts**
-
-This created customer-level measures that could be compared consistently across the customer base.
-
----
-
-## RFM Segmentation
-
-SQL window functions were used to transform customer-level RFM measures into quintile rankings.
-
-`NTILE(5)` assigned customers to five groups for each RFM dimension.
-
-The resulting scores were combined into RFM codes and translated through business rules into five customer segments:
-
-| Segment | Business Interpretation |
-|---|---|
-| Platinum | Highest recency, frequency and monetary performance |
-| Gold | High-value customers with strong overall purchasing behaviour |
-| Silver | Moderate customer value and engagement |
-| Bronze | Lower purchasing frequency/value but still active |
-| Other | Lower or inconsistent purchasing activity |
-
----
-
-## Customer Segment Results
-
-The segmentation identified substantial differences in customer value.
-
-### Platinum
-
-- **62 customers**
-- Highest RFM classification
-- Average monetary value: approximately **$6,871.30**
-
-### Gold
-
-- **156 customers**
-- Average monetary value: approximately **$3,242.38**
-- Highest average email opens: approximately **5.03**
-
-### Silver
-
-- **231 customers**
-- Average monetary value: approximately **$2,017**
-
-### Bronze
-
-- **345 customers**
-- Average monetary value: approximately **$1,132**
-
-### Other
-
-- **623 customers**
-- Average monetary value: approximately **$746.61**
-
-The analysis demonstrated a clear difference between the highest-value Platinum segment and the much larger lower-value customer population.
-
----
-
-## Customer Engagement Analysis
-
-RFM segmentation was extended beyond purchasing behaviour by integrating customer engagement data.
-
-Customer segments were joined with engagement measures including:
-
-- Email Opens
-- Advertising Clicks
-- Chatbot Usage
-- Monetary Value
-
-This enabled comparison between customer financial value and digital engagement behaviour.
-
-### Selected Findings
-
-**Platinum customers**
-
-- Average monetary value: **$6,871.30**
-- Average chatbot usage: **3.13**
-- Average advertising engagement: **2.16**
-
-**Gold customers**
-
-- Average monetary value: **$3,242.38**
-- Highest average email opens: **5.03**
-
-**Other customers**
-
-- Largest segment with **623 customers**
-- Average monetary value: **$746.61**
-
-The analysis showed that customer value and digital engagement varied considerably between segments, supporting differentiated customer strategies rather than a single approach across the entire customer base.
-
----
-
-## Business Recommendations
-
-### 1. Prioritise High-Value Customer Retention
-
-Platinum and Gold customers demonstrated substantially higher monetary value and meaningful engagement across digital channels.
-
-Recommended actions included:
-
-- targeted loyalty benefits;
-- personalised product bundles;
-- early access to relevant products; and
-- targeted communication through appropriate digital channels.
-
-### 2. Develop Cross-Selling Opportunities
-
-Silver and Bronze customers represented sizeable customer groups with moderate purchasing value.
-
-Recommended actions included:
-
-- targeting these customers with highly rated and popular products;
-- using purchasing behaviour to personalise product recommendations;
-- developing campaigns designed to increase repeat purchasing; and
-- monitoring movement between customer-value segments over time.
-
-These recommendations were developed from the analytical findings and represent proposed business actions rather than measured post-implementation outcomes.
-
----
-
-## Business Analysis Perspective
-
-The project demonstrates how a broad commercial question can be translated into structured analytical requirements and measurable decision-support outputs.
-
-The approach connected:
-
-**Business Problem → Data Requirements → Data Quality → KPI Development → Customer Segmentation → Insight → Recommendation**
-
-Rather than treating SQL as an isolated technical exercise, the analysis used SQL to answer specific business questions and convert transaction data into information suitable for customer-management decisions.
-
----
-
-## Key Outcomes
-
-- Built a reusable cleaned transaction dataset using SQL.
-- Analysed product performance across customer reach, transaction volume and ratings.
-- Developed customer-level Recency, Frequency and Monetary measures.
-- Applied SQL window functions to create quintile-based customer segmentation.
-- Classified customers into five commercially interpretable value segments.
-- Identified **62 Platinum customers averaging approximately $6.9K in monetary value compared with approximately $747 across the 623-customer lowest-value segment**.
-- Integrated customer-value and digital-engagement measures through SQL joins.
-- Converted analytical findings into targeted retention and cross-selling recommendations.
-
----
-
-## Skills Demonstrated
-
-`Business Analysis` `SQL` `Google BigQuery` `Data Analysis` `Data Cleaning` `Data Quality` `Customer Analytics` `RFM Analysis` `Customer Segmentation` `CTEs` `SQL JOINs` `Window Functions` `NTILE` `KPI Analysis` `Customer Behaviour Analysis` `Business Insights` `Decision Support`
-
----
-
-## Repository Structure
-
-```text
-customer-rfm-analytics-sql/
-│
-├── README.md
-│
-├── sql/
-│   ├── 01_data-quality.sql
-│   ├── 02_data-preparation.sql
-│   ├── 03_product-analysis.sql
-│   ├── 04_rfm-analysis.sql
-│   ├── 05_customer-segmentation.sql
-│   └── 06_engagement-analysis.sql
-│
-└── images/
-    └── customer-segmentation-summary.png
+- [`customer_rfm_analysis.sql`](customer_rfm_analysis.sql): full SQL script covering data quality, cleaning, product performance, RFM calculation, segmentation and engagement analysis
+- [`RFM-Full-Report.pdf`](RFM-Full-Report.pdf): full written report with all findings, tables and recommendations
+- `images/`: charts referenced above
